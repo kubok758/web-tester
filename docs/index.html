@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; worker-src 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0e10">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Запускайте HTML-файлы и сайты из ZIP-архивов в новой вкладке. Проекты хранятся на устройстве.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Web Tester">
+  <title>Web Tester · 04</title>
+  <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" type="image/svg+xml" href="./icons/app.svg">
+  <link rel="apple-touch-icon" href="./icons/app-192.png">
+  <link rel="stylesheet" href="./ui.css">
+  <script type="module" src="./ui.js?build=04"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><img src="./icons/mark.svg" width="36" height="36" alt="">Web Tester</h1>
+      <button id="install" type="button" class="install" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v11m-4-4 4 4 4-4m-12 5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        Установить
+      </button>
+    </header>
+
+    <div class="drop" id="drop">
+      <input id="file" type="file" accept=".zip,.html,.htm,application/zip,application/x-zip-compressed,text/html" hidden>
+      <svg class="paper" viewBox="0 0 200 122" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="rear" x1="25%" x2="95%" y1="0%" y2="100%">
+            <stop stop-color="#56595F"/><stop offset="1" stop-color="#181A1E"/>
+          </linearGradient>
+          <linearGradient id="edge" x1="20%" x2="50%" y1="0%" y2="100%">
+            <stop stop-color="#B0B2B7"/><stop offset="1" stop-color="#515359"/>
+          </linearGradient>
+          <linearGradient id="front" x1="0%" x2="80%" y1="0%" y2="100%">
+            <stop stop-color="#FAFAFB"/><stop offset=".52" stop-color="#D1D3D7"/><stop offset="1" stop-color="#919399"/>
+          </linearGradient>
+          <linearGradient id="fold" x1="45%" x2="50%" y1="0%" y2="100%">
+            <stop stop-color="#F9F9FA"/><stop offset="1" stop-color="#E2E3E5"/>
+          </linearGradient>
+          <radialGradient id="shadow">
+            <stop stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="101" cy="107" rx="93" ry="15" fill="url(#shadow)"/>
+        <g transform="translate(40 23) rotate(-13 35 40)">
+          <path d="M9 0H44L68 24V75Q68 84 59 84H9Q0 84 0 75V9Q0 0 9 0Z" fill="url(#rear)" stroke="url(#edge)" stroke-width="1.4"/>
+          <path d="M44 0V15Q44 24 53 24H68" fill="#777A81" stroke="#96999E" stroke-width="1"/>
+          <g fill="#BCBEC3">
+            <path d="M21 0h6v5h-6zm6 5h6v5h-6zm-6 5h6v5h-6zm6 5h6v5h-6zm-6 5h6v5h-6zm6 5h6v5h-6zm-6 5h6v5h-6zm6 5h6v5h-6z"/>
+            <path d="M23 41h8l4 15a4 4 0 0 1-4 5h-8a4 4 0 0 1-4-5Zm1 15h6v-4h-6Z" fill-rule="evenodd"/>
+          </g>
+        </g>
+        <g transform="translate(89 10) rotate(11 38 46)">
+          <path d="M9 0H49L76 27V84Q76 93 67 93H9Q0 93 0 84V9Q0 0 9 0Z" fill="#090A0B" opacity=".3" transform="translate(-2 4)"/>
+          <path d="M9 0H49L76 27V84Q76 93 67 93H9Q0 93 0 84V9Q0 0 9 0Z" fill="url(#front)" stroke="url(#fold)" stroke-width="1.3"/>
+          <path d="M49 1V20Q49 29 58 29H75V27Z" fill="#60636A" opacity=".35"/>
+          <path d="M49 0V18Q49 27 58 27H76" fill="url(#fold)" stroke="#F0F1F4" stroke-width="1.2"/>
+          <path d="m26 42-11 10 11 10m24-20 11 10-11 10M42 37l-8 30" stroke="#24262B" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+      <button type="button" class="primary upload" id="upload" aria-describedby="hint" disabled>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14M12 5v14"/>
+        </svg>
+        Загрузить сайт
+      </button>
+      <span class="hint" id="hint">HTML или ZIP</span>
+      <div id="importStatus" class="progress" hidden>
+        <div><span id="phase" role="status"></span><span id="percent"></span></div>
+        <progress id="progress" max="100" aria-label="Загрузка сайта"></progress>
+      </div>
+    </div>
+
+    <noscript>Для запуска Web Tester включите JavaScript в браузере.</noscript>
+    <div id="notice" role="alert" hidden></div>
+    <button class="secondary retry" id="retry" type="button" hidden>Повторить</button>
+    <section aria-labelledby="heading">
+      <h2 id="heading">Мои сайты <span id="count" hidden></span></h2>
+      <p class="placeholder" id="empty" hidden>Загруженные сайты появятся здесь</p>
+      <ul id="projects" aria-label="Загруженные сайты"></ul>
+      <p class="storage">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>
+        </svg>
+        Файлы хранятся на этом устройстве
+      </p>
+    </section>
+    <p id="status" role="status" class="sr"></p>
+  </main>
+
+  <template id="row">
+    <li class="project">
+      <div class="type" aria-hidden="true">
+        <svg class="icon html" viewBox="0 0 24 24">
+          <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>
+        </svg>
+        <svg class="icon zip" viewBox="0 0 24 24">
+          <path d="M13 3H4a2 2 0 0 0-2 2v3h20V5a2 2 0 0 0-2-2Zm7 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8m5 5h6"/>
+        </svg>
+      </div>
+      <div class="details">
+        <h3><bdi></bdi></h3>
+        <div class="meta"><span class="format"></span><span class="size"></span></div>
+      </div>
+      <a class="open secondary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Открыть сайт</a>
+      <button type="button" class="delete" title="Удалить">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5.5 6l.9 13c.1 1.1.9 2 2 2h7.2c1.1 0 1.9-.9 2-2l.9-13M10 10v7m4-7v7"/>
+        </svg>
+      </button>
+      <p class="warning" hidden></p>
+    </li>
+  </template>
+
+  <dialog id="entryDialog" aria-labelledby="entryTitle">
+    <form method="dialog">
+      <h2 id="entryTitle">Какую страницу открыть?</h2>
+      <div id="entries" class="choices"></div>
+      <div class="actions">
+        <button type="button" class="secondary cancel">Отмена</button>
+        <button type="submit" class="primary" value="ok">Выбрать</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteText">
+    <form method="dialog">
+      <h2 id="deleteTitle">Удалить сайт?</h2>
+      <p id="deleteText">Копия «<bdi id="deleteName"></bdi>» будет удалена из Web Tester. Исходный файл останется на устройстве.</p>
+      <div class="actions">
+        <button type="button" class="secondary cancel" autofocus>Отмена</button>
+        <button type="submit" class="primary" value="ok">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="installDialog" aria-labelledby="installTitle" aria-describedby="steps">
+    <form method="dialog">
+      <h2 id="installTitle">Установить Web Tester</h2>
+      <p id="steps"></p>
+      <div class="actions">
+        <button type="submit" class="primary" autofocus>Понятно</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
